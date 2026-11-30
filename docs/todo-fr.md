@@ -7,21 +7,47 @@
 ## Belum dibuat
 
 - [ ] **Libur nasional tidak dibedakan di kalender Jadwal** — backend
-      fase 95 (27 Nov) menambahkan `jadwals.libur_nasional`, tapi
-      JadwalScreen cuma membaca `jenis`, jadi 17 Agustus dan hari Minggu
-      terlihat sama persis. Pola yang sama dengan `piket` yang dulu
-      sewarna dengan reguler (ditutup 25 Nov).
+      sudah mengirimnya sejak 30 Nov (fase 96 langkah 3):
+      `/api/jadwal/saya` dan `/api/jadwal/rekan` punya `libur_nasional`
+      (boolean) dan `nama_libur` (string, null kalau bukan libur nasional
+      atau baris `hari_liburs`-nya sudah dihapus admin).
 
-      PERIKSA DULU: apakah `JadwalController` sudah mengirim kolomnya?
-      Kemungkinan belum — kolomnya baru dibuat untuk keperluan
-      generator, bukan untuk API. Kalau belum, ini dua langkah:
-      backend mengirim, FE memakai.
+      Jadi pertanyaan lama ("apakah backend sudah mengirim?") terjawab —
+      tinggal satu langkah, FE memakai.
 
-      Belum tentu perlu: karyawan mungkin tidak peduli ALASAN liburnya,
-      cuma peduli dia libur. Yang jelas butuh pembedaan ini TukarJadwal
-      (lihat item berikutnya), bukan kalender.
+      Masih belum tentu perlu di KALENDER: karyawan mungkin tidak peduli
+      alasan liburnya. Yang jelas butuh pembedaan ini TukarJadwal.
 
-      Dicatat 27 Nov 2026.
+      Dicatat 27 Nov 2026, diperbarui 30 Nov 2026.
+
+- [ ] **Peringatan saat memilih tanggal libur nasional di TukarJadwal** —
+      keputusan RS 27 Nov: karyawan BOLEH pindah/tukar ke hari libur
+      nasional, tapi harus TERLIHAT. Sisi admin sudah (fase 96): modal
+      approval dan halaman View menyebut libur nasional yang akan hilang.
+
+      Sisi pengaju belum. Saat memilih tanggal tujuan di mode Pindah,
+      kalau tanggal itu `libur_nasional = true`, beri tahu namanya —
+      "Tanggal ini libur nasional (HUT RI). Kalau disetujui, Anda masuk
+      kerja di hari itu."
+
+      Bukan larangan, cuma pemberitahuan. Kontrak API-nya sudah siap.
+
+      Dicatat 30 Nov 2026.
+
+- [ ] **Kuota cuti: bedakan "belum berhak" dari "kuota habis"** —
+      `/api/cuti/kuota` sekarang punya field `belum_berhak` (fase 100).
+      Keduanya berbunyi `sisa: 0`, tapi artinya jauh berbeda dan
+      tindakannya juga: yang satu menunggu masa kerja, yang satu menunggu
+      periode berikutnya.
+
+      Kalau FE cuma menampilkan angka sisa, karyawan baru akan melihat
+      "0 hari" dan mengira kuotanya sudah terpakai habis.
+
+      Dan di layar pengajuan: response 422 untuk belum-berhak membawa
+      `data.belum_berhak = true`, pesannya sudah menjelaskan. Pastikan
+      pesan dari backend yang ditampilkan, bukan teks generik.
+
+      Dicatat 30 Nov 2026.
            
 ## Audit UX menyeluruh — dikerjakan per DIMENSI, bukan per layar
 
