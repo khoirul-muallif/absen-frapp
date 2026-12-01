@@ -276,12 +276,26 @@ class _JadwalScreenState extends State<JadwalScreen> {
           ),
           if (item != null)
             Container(
-              width: 5,
-              height: 5,
+              width: item.liburNasional ? 10 : 5,
+              height: item.liburNasional ? 10 : 5,
               margin: const EdgeInsets.only(top: 2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isSelected ? Colors.white : warna,
+                // Libur nasional dibedakan lewat cincin, bukan warna
+                // keenam: warna dipetakan dari `jenis` dan legenda
+                // mengikuti daftar yang sama, jadi menambah warna di sini
+                // berarti _jenisDisplay() harus menerima sesuatu yang
+                // bukan jenis. Cincin bekerja untuk SEMUA jenis — nanti
+                // juga berlaku kalau piket di tanggal merah ikut ditandai.
+                border: item.liburNasional
+                    ? Border.all(
+                        color: isSelected
+                            ? Colors.white
+                            : const Color(0xFFF57C00),
+                        width: 1.2,
+                      )
+                    : null,
               ),
             ),
         ],
@@ -301,24 +315,47 @@ class _Legenda extends StatelessWidget {
     // sendiri — piket juga jadi bisa dibedakan dari hari kerja biasa
     // di kalender, informasi yang sebelumnya hilang.
     const jenisList = ['reguler', 'piket', 'libur', 'cuti', 'dinas'];
-    return Wrap(
-      spacing: 12,
-      runSpacing: 8,
-      children: jenisList.map((jenis) {
-        final (label, warna) = _jenisDisplay(jenis);
-        return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          children: jenisList.map((jenis) {
+            final (label, warna) = _jenisDisplay(jenis);
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: warna),
+                ),
+                const SizedBox(width: 4),
+                Text(label, style: const TextStyle(fontSize: 12)),
+              ],
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 8),
+        Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 10,
               height: 10,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: warna),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF9E9E9E),
+                border: Border.all(color: const Color(0xFFF57C00), width: 1.5),
+              ),
             ),
             const SizedBox(width: 4),
-            Text(label, style: const TextStyle(fontSize: 12)),
+            const Text('Bercincin = libur nasional',
+                style: TextStyle(fontSize: 12)),
           ],
-        );
-      }).toList(),
+        ),
+      ],
     );
   }
 }
@@ -359,6 +396,17 @@ class _DetailCard extends StatelessWidget {
                       Text(item.tanggal, style: const TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(label, style: TextStyle(color: warna, fontWeight: FontWeight.w600)),
+                      if (item.liburNasional)
+                        Text(
+                          item.namaLibur != null
+                              ? 'Libur nasional: ${item.namaLibur}'
+                              : 'Libur nasional',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.orange.shade800,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       if (item.shift != null) Text('Shift: ${item.shift}'),
                     ],
                   ),
