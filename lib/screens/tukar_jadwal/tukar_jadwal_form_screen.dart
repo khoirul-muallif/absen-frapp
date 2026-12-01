@@ -54,6 +54,11 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
     final item = _jadwalSayaByTanggal[_keyTanggal(day)];
     return item == null || item.jenis == 'libur';
   }
+  /// Baris Jadwal di tanggal tujuan pindah, kalau ada. Null berarti tanggal
+  /// itu belum punya baris sama sekali — yang juga sah (backend menerima
+  /// dua kasus itu).
+  JadwalItem? get _jadwalTanggalBaru =>
+      _jadwalSayaByTanggal[_keyTanggal(_tanggalBaru)];
 
   // Flutter mensyaratkan initialDate pada showDatePicker harus lolos
   // selectableDayPredicate, kalau tidak dialog gagal kebuka tanpa pesan
@@ -475,10 +480,40 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
                       trailing: const Icon(Icons.calendar_today),
                       onTap: _loadingPrefetch ? null : _pilihTanggalBaru,
                     ),
-                    const Text(
+                      const Text(
                       'Hanya tanggal yang Anda tidak punya jadwal kerja (abu-abu = Anda ada jadwal kerja di sana).',
                       style: TextStyle(fontSize: 11, color: Colors.grey),
                     ),
+                    // Keputusan RS (27 Nov 2026): pindah ke hari libur
+                    // nasional BOLEH, tapi harus terlihat. Sisi admin sudah
+                    // (modal approval menyebutnya); ini sisi pengaju.
+                    //
+                    // Oranye, bukan merah: tidak memblokir submit. Backend
+                    // menerimanya — ini pemberitahuan, bukan larangan.
+                    if (_jadwalTanggalBaru?.liburNasional == true)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.celebration_outlined,
+                                size: 16, color: Colors.orange.shade800),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _jadwalTanggalBaru!.namaLibur != null
+                                    ? '${tanggalUntukLayar(_tanggalBaru)} adalah libur nasional (${_jadwalTanggalBaru!.namaLibur}). Kalau disetujui, Anda masuk kerja di hari itu.'
+                                    : '${tanggalUntukLayar(_tanggalBaru)} adalah libur nasional. Kalau disetujui, Anda masuk kerja di hari itu.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.orange.shade800,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
 
