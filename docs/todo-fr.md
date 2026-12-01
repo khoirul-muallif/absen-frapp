@@ -5,49 +5,48 @@
 > tetap di CHANGELOG-fr.md.
 
 ## Belum dibuat
+- [ ] **Cuti dan Dinas tidak pernah muncul di kalender Jadwal** —
+      `/api/jadwal/saya` menyaring `whereNotIn('jenis', [CUTI, DINAS])`.
+      Filter itu ditulis untuk form TukarJadwal (docblock-nya menyebut
+      "sumber picker jadwal_id"), lalu endpoint yang sama dipakai
+      JadwalScreen.
 
-- [ ] **Libur nasional tidak dibedakan di kalender Jadwal** — backend
-      sudah mengirimnya sejak 30 Nov (fase 96 langkah 3):
-      `/api/jadwal/saya` dan `/api/jadwal/rekan` punya `libur_nasional`
-      (boolean) dan `nama_libur` (string, null kalau bukan libur nasional
-      atau baris `hari_liburs`-nya sudah dihapus admin).
+      Akibatnya karyawan tidak bisa melihat cutinya sendiri di kalender,
+      padahal itu tempat paling wajar untuk melihatnya — dan dua dari
+      lima entri legenda ("Cuti", "Dinas") tidak pernah bisa muncul sejak
+      awal. Terlihat 1 Des 2026: cuti approved 10 Des tampil sebagai
+      tanggal kosong tanpa titik sama sekali.
 
-      Jadi pertanyaan lama ("apakah backend sudah mengirim?") terjawab —
-      tinggal satu langkah, FE memakai.
+      Perbaikannya dua baris: cabut filter dari `JadwalController::saya()`,
+      lalu tolak cuti/dinas di `_asalValidPredicate()` milik
+      TukarJadwalFormScreen. Endpoint yang namanya `jadwal/saya` sebaiknya
+      mengembalikan jadwal orangnya, titik — keputusan "apa yang bisa
+      ditukar" itu aturan TukarJadwal dan tempatnya di sana.
 
-      Masih belum tentu perlu di KALENDER: karyawan mungkin tidak peduli
-      alasan liburnya. Yang jelas butuh pembedaan ini TukarJadwal.
+      `/api/jadwal/rekan` TIDAK ikut diubah: di sana filternya benar,
+      menampilkan rekan yang sedang cuti sebagai pilihan tukar tidak ada
+      gunanya.
 
-      Dicatat 27 Nov 2026, diperbarui 30 Nov 2026.
+      Kemungkinan ada test backend yang meng-assert filter lama dan perlu
+      dibalik artinya. Dicatat 1 Des 2026.
 
-- [ ] **Peringatan saat memilih tanggal libur nasional di TukarJadwal** —
-      keputusan RS 27 Nov: karyawan BOLEH pindah/tukar ke hari libur
-      nasional, tapi harus TERLIHAT. Sisi admin sudah (fase 96): modal
-      approval dan halaman View menyebut libur nasional yang akan hilang.
+- [ ] **"Saya masuk kerja di hari libur nasional" tidak terlihat
+      di mana pun** — kolom `jadwals.libur_nasional` menandai BARIS LIBUR
+      (fase 95), jadi karyawan IGD/ICU yang polanya
+      `berlaku_saat_libur_nasional = true` punya baris `piket` dengan flag
+      `false`. Benar menurut arti kolomnya, tapi berarti tidak ada yang
+      memberi tahu mereka bahwa mereka masuk di tanggal merah — informasi
+      yang biasanya berhubungan dengan kompensasi.
 
-      Sisi pengaju belum. Saat memilih tanggal tujuan di mode Pindah,
-      kalau tanggal itu `libur_nasional = true`, beri tahu namanya —
-      "Tanggal ini libur nasional (HUT RI). Kalau disetujui, Anda masuk
-      kerja di hari itu."
+      Butuh field baru di API, dibaca dari peta `hari_liburs` yang sudah
+      dimuat `JadwalController`. Penamaannya perlu dipikir hati-hati:
+      `libur_nasional` vs sesuatu seperti `tanggal_libur_nasional` adalah
+      dua nama mirip yang artinya beda tipis — persis jenis kebingungan
+      yang dibereskan saat `is_tahunan` dibuang (fase 100).
 
-      Bukan larangan, cuma pemberitahuan. Kontrak API-nya sudah siap.
+      Cincin di kalender sudah dibuat untuk semua jenis, jadi sisi FE-nya
+      tinggal memakai field itu. Dicatat 1 Des 2026.
 
-      Dicatat 30 Nov 2026.
-
-- [ ] **Kuota cuti: bedakan "belum berhak" dari "kuota habis"** —
-      `/api/cuti/kuota` sekarang punya field `belum_berhak` (fase 100).
-      Keduanya berbunyi `sisa: 0`, tapi artinya jauh berbeda dan
-      tindakannya juga: yang satu menunggu masa kerja, yang satu menunggu
-      periode berikutnya.
-
-      Kalau FE cuma menampilkan angka sisa, karyawan baru akan melihat
-      "0 hari" dan mengira kuotanya sudah terpakai habis.
-
-      Dan di layar pengajuan: response 422 untuk belum-berhak membawa
-      `data.belum_berhak = true`, pesannya sudah menjelaskan. Pastikan
-      pesan dari backend yang ditampilkan, bukan teks generik.
-
-      Dicatat 30 Nov 2026.
            
 ## Audit UX menyeluruh — dikerjakan per DIMENSI, bukan per layar
 
