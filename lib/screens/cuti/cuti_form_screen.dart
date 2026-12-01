@@ -200,8 +200,35 @@ class _CutiFormScreenState extends State<CutiFormScreen> {
   /// Angka mentah dari endpoint kuota; backend tetap yang memutuskan saat
   /// approve (kuota dikunci lockForUpdate di sana, fase 22).
   Widget? _ringkasanKuota() {
-    if (_jenisTerpilih == null || _rentang == null) return null;
+    if (_jenisTerpilih == null ) return null;
 
+    final skema = Theme.of(context).colorScheme;
+
+    // MERAH, bukan oranye: backend menolak ini di ajukan(), jadi submit
+    // pasti gagal — sekelompok dengan bentrok tanggal, bukan dengan kuota
+    // kurang (yang cuma perkiraan dan diputuskan saat approve).
+    if (_jenisTerpilih!.belumBerhak) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.lock_outline, size: 16, color: skema.error),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Anda belum punya hak ${_jenisTerpilih!.nama} untuk periode ini. '
+                'Hak cuti tahunan mulai berlaku setelah satu tahun masa kerja. '
+                'Kalau Anda merasa seharusnya sudah berhak, hubungi admin.',
+                style: TextStyle(fontSize: 12, color: skema.error),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_rentang == null) return null;
     final sisaSesudah = _jenisTerpilih!.sisa - _jumlahHari;
     // Oranye, BUKAN merah. Kuota kurang tidak memblokir submit —
     // backend yang memutuskan saat approve, dan angka di sini bisa
@@ -209,7 +236,7 @@ class _CutiFormScreenState extends State<CutiFormScreen> {
     // mematikan tombol Ajukan. Dua peringatan yang akibatnya berbeda
     // tidak boleh terlihat sama.
     final kurang = sisaSesudah < 0;
-    final skema = Theme.of(context).colorScheme;
+
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -264,9 +291,15 @@ class _CutiFormScreenState extends State<CutiFormScreen> {
                             border: OutlineInputBorder(),
                           ),
                           items: _jenisCutiList.map((j) {
-                            final label = j.semester != null
-                                ? '${j.nama} (semester ${j.semester}, sisa ${j.sisa} hari)'
-                                : '${j.nama} (sisa ${j.sisa} hari)';
+                            final periode = j.semester != null
+                                ? 'semester ${j.semester}, '
+                                : '';
+                            // "sisa 0 hari" untuk yang belum berhak akan
+                            // terbaca sebagai kuota habis. Dua keadaan
+                            // yang tindakannya berbeda.
+                            final label = j.belumBerhak
+                                ? '${j.nama} (${periode}belum berhak)'
+                                : '${j.nama} (${periode}sisa ${j.sisa} hari)';
                             return DropdownMenuItem(
                                 value: j, child: Text(label));
                           }).toList(),
@@ -422,7 +455,9 @@ class _CutiFormScreenState extends State<CutiFormScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: (_submitting || _bentrok.isNotEmpty)
+                        onPressed: (_submitting ||
+                                _bentrok.isNotEmpty ||
+                                _jenisTerpilih?.belumBerhak == true)
                             ? null
                             : _submit,
                         style: ElevatedButton.styleFrom(
