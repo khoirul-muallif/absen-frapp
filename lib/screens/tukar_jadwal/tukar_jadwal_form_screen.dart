@@ -37,9 +37,15 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
 
   // Mode pindah
   DateTime _tanggalBaru = DateTime.now();
+
   bool _asalValidPredicate(DateTime day) {
     final item = _jadwalSayaByTanggal[_keyTanggal(day)];
     if (item == null) return false; // gak ada Jadwal sama sekali
+    // Cuti/dinas approved tidak bisa ditukar maupun dipindah. Dulu
+    // disaring /api/jadwal/saya, dicabut 2 Des 2026 supaya kalender bisa
+    // menampilkannya — jadi aturannya pindah ke sini, tempat aturan
+    // TukarJadwal memang berada.
+    if (item.jenis == 'cuti' || item.jenis == 'dinas') return false;
     if (_mode == 'pindah' && item.jenis == 'libur') return false; // pindah: asal wajib hari kerja (fase 66)
     return true;
   }
@@ -275,6 +281,10 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
     }
     if (!_jadwalAsal!.bisaDiajukan) {
       showAppSnackBar(context, 'Jadwal ini sedang terikat pengajuan tukar jadwal lain', type: AppSnackBarType.error);
+      return;
+    }
+    if (_jadwalAsal!.jenis == 'cuti' || _jadwalAsal!.jenis == 'dinas') {
+      showAppSnackBar(context, 'Jadwal cuti/dinas yang sudah disetujui tidak bisa ditukar atau dipindah.', type: AppSnackBarType.error);
       return;
     }
 
