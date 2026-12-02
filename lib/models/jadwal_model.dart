@@ -7,14 +7,21 @@ class JadwalItem {
   final int? karyawanId;
   final String? karyawanNama;
 
-  /// Baris libur yang jatuh karena libur nasional (backend fase 95/96).
-  /// Beda dari libur mingguan: tukar/pindah ke sini BOLEH (keputusan RS),
-  /// tapi karyawan harus tahu dia akan masuk kerja di hari itu.
-  final bool liburNasional;
+  /// Tanggal baris ini libur nasional, APA PUN jenis barisnya (backend
+  /// 2 Des 2026). Dua keadaan diturunkan darinya:
+  ///   liburNasionalSaya  = tanggalLiburNasional && jenis == 'libur'
+  ///   masukDiTanggalMerah = tanggalLiburNasional && jenis != 'libur'
+  final bool tanggalLiburNasional;
 
-  /// Nama hari liburnya, mis. "HUT RI". Null kalau bukan libur nasional,
-  /// atau kalau baris hari_liburs-nya sudah dihapus admin.
   final String? namaLibur;
+
+  /// Libur saya jatuh karena libur nasional.
+  bool get liburNasionalSaya => tanggalLiburNasional && jenis == 'libur';
+
+  /// Saya masuk kerja di tanggal merah — biasanya berhubungan dengan
+  /// kompensasi, dan sebelum 2 Des 2026 tidak terlihat di mana pun.
+  bool get masukDiTanggalMerah => tanggalLiburNasional && jenis != 'libur';
+
 
   JadwalItem({
     required this.jadwalId,
@@ -24,7 +31,7 @@ class JadwalItem {
     required this.bisaDiajukan,
     this.karyawanId,
     this.karyawanNama,
-    this.liburNasional = false, 
+    this.tanggalLiburNasional = false,
     this.namaLibur,
   });
 
@@ -37,7 +44,7 @@ class JadwalItem {
       bisaDiajukan: json['bisa_diajukan'] ?? true,
       karyawanId: json['karyawan_id'],
       karyawanNama: json['karyawan_nama'],
-      liburNasional: json['libur_nasional'] ?? false,
+      tanggalLiburNasional: json['tanggal_libur_nasional'] ?? false,
       namaLibur: json['nama_libur'],
     );
   }

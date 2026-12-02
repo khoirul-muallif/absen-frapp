@@ -276,8 +276,8 @@ class _JadwalScreenState extends State<JadwalScreen> {
           ),
           if (item != null)
             Container(
-              width: item.liburNasional ? 10 : 5,
-              height: item.liburNasional ? 10 : 5,
+              width: item.tanggalLiburNasional ? 10 : 5,
+              height: item.tanggalLiburNasional ? 10 : 5,
               margin: const EdgeInsets.only(top: 2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -288,7 +288,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                 // berarti _jenisDisplay() harus menerima sesuatu yang
                 // bukan jenis. Cincin bekerja untuk SEMUA jenis — nanti
                 // juga berlaku kalau piket di tanggal merah ikut ditandai.
-                border: item.liburNasional
+                border: item.tanggalLiburNasional
                     ? Border.all(
                         color: isSelected
                             ? Colors.white
@@ -351,7 +351,7 @@ class _Legenda extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            const Text('Bercincin = libur nasional',
+            const Text('Bercincin = tanggal libur nasional',
                 style: TextStyle(fontSize: 12)),
           ],
         ),
@@ -396,7 +396,18 @@ class _DetailCard extends StatelessWidget {
                       Text(item.tanggal, style: const TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(label, style: TextStyle(color: warna, fontWeight: FontWeight.w600)),
-                      if (item.liburNasional)
+                      if (item.masukDiTanggalMerah)
+                        Text(
+                          item.namaLibur != null
+                              ? 'Masuk di hari libur nasional (${item.namaLibur})'
+                              : 'Masuk di hari libur nasional',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.orange.shade800,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        )
+                      else if (item.liburNasionalSaya)
                         Text(
                           item.namaLibur != null
                               ? 'Libur nasional: ${item.namaLibur}'

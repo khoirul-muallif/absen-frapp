@@ -500,7 +500,7 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
                     //
                     // Oranye, bukan merah: tidak memblokir submit. Backend
                     // menerimanya — ini pemberitahuan, bukan larangan.
-                    if (_jadwalTanggalBaru?.liburNasional == true)
+                    if (_jadwalTanggalBaru?.tanggalLiburNasional == true)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Row(
