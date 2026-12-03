@@ -216,21 +216,51 @@ class _MenungguResponScreenState extends State<MenungguResponScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text('Alasan: ${item.alasan}'),
+                                                                    Text('Alasan: ${item.alasan}'),
+
+                                  // Backend menolak respon untuk pengajuan
+                                  // yang lewat tenggat. Tanpa ini, rekan
+                                  // menekan Setuju lalu baru tahu dari
+                                  // pesan error.
+                                  if (item.lewatTenggat)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Icon(Icons.schedule,
+                                              size: 16,
+                                              color: Theme.of(context).colorScheme.error),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              'Sudah lewat tenggat — tanggalnya sudah tiba atau lewat, '
+                                              'jadi tidak bisa direspon lagi. Minta rekan Anda '
+                                              'mengajukan ulang untuk tanggal lain.',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Theme.of(context).colorScheme.error,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   const SizedBox(height: 12),
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: OutlinedButton(
-                                          onPressed: _sedangDiproses != null
+                                        child: ElevatedButton(
+                                          onPressed: (_sedangDiproses != null || item.lewatTenggat)
                                               ? null
-                                              : () => _respon(item, false),
+                                              : () => _respon(item, true),
                                           child: const Text('Tolak'),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: ElevatedButton(
-                                          onPressed: _sedangDiproses != null
+                                          onPressed: (_sedangDiproses != null || item.lewatTenggat)
                                               ? null
                                               : () => _respon(item, true),
                                           child: _sedangDiproses == item.id

@@ -38,6 +38,14 @@ class TukarJadwalItem {
   final String? catatanApproval;
   final String diajukanAt;
 
+  /// Pengajuan ini sudah tidak bisa diproses: tanggalnya tiba atau lewat
+  /// sementara statusnya masih pending (tenggat H-1, backend fase 105).
+  ///
+  /// Dihitung backend, bukan di sini — aturannya hidup di
+  /// TukarJadwal::lewatTenggat() dan menyalinnya ke Dart berarti dua
+  /// tempat yang harus ikut berubah.
+  final bool lewatTenggat;
+
   TukarJadwalItem({
     required this.id,
     required this.mode,
@@ -49,6 +57,7 @@ class TukarJadwalItem {
     this.catatanPenolakanRekan,
     this.catatanApproval,
     required this.diajukanAt,
+    this.lewatTenggat = false,
   });
 
   factory TukarJadwalItem.fromJson(Map<String, dynamic> json) {
@@ -65,6 +74,7 @@ class TukarJadwalItem {
       catatanPenolakanRekan: json['catatan_penolakan_rekan'],
       catatanApproval: json['catatan_approval'],
       diajukanAt: json['diajukan_at'] ?? '-',
+      lewatTenggat: json['lewat_tenggat'] ?? false,
     );
   }
 }

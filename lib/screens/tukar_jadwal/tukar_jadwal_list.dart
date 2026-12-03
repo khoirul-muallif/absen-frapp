@@ -250,6 +250,7 @@ class TukarJadwalListState extends State<TukarJadwalList> {
                 item.mode == 'pindah' ? 'Pindah Jadwal' : 'Tukar Jadwal'),
             subtitle: Text(
               '$subtitle\n${item.alasan}'
+              '${item.lewatTenggat ? '\n⏱ Sudah lewat tenggat — tidak bisa diproses lagi, batalkan saja.' : ''}'
               '${item.catatanPenolakanRekan != null ? '\nDitolak rekan: ${item.catatanPenolakanRekan}' : ''}'
               '${item.catatanApproval != null ? '\nCatatan admin: ${item.catatanApproval}' : ''}',
             ),
