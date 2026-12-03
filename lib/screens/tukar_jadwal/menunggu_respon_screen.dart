@@ -216,7 +216,6 @@ class _MenungguResponScreenState extends State<MenungguResponScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text('Alasan: ${item.alasan}'),
-                                                                    Text('Alasan: ${item.alasan}'),
 
                                   // Backend menolak respon untuk pengajuan
                                   // yang lewat tenggat. Tanpa ini, rekan
