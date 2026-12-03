@@ -191,7 +191,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                 // menolak. Libur juga: mode tukar butuh jadwal kerja, mode
                 // pindah butuh asal hari kerja (fase 66). Sebelumnya tombol
                 // tetap muncul lalu ditolak setelah ditekan; temuan 6 Nov.
-                bisaDiajukan: !_selectedDay!.isBefore(_key(DateTime.now())) &&
+                bisaDiajukan: _selectedDay!.isAfter(_key(DateTime.now())) &&
                     (selected.jenis == 'reguler' || selected.jenis == 'piket'),
                 onAjukan: () async {
                   await Navigator.of(context).push(
@@ -371,6 +371,22 @@ class _DetailCard extends StatelessWidget {
     required this.bisaDiajukan,
     required this.onAjukan,
   });
+  /// Dua sebab berbeda, dan menyebut yang salah membingungkan: piket
+  /// SEBENARNYA bisa ditukar — yang tidak bisa tanggalnya (tenggat H-1,
+  /// 3 Des 2026).
+  String _alasanTidakBisaDiajukan() {
+    final hariIni = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+
+    if (!tanggal.isAfter(hariIni)) {
+      return 'Pengajuan tukar/pindah paling lambat sehari sebelum tanggalnya.';
+    }
+
+    final (label, _) = _jenisDisplay(item.jenis);
+
+    return item.jenis == 'libur'
+        ? 'Hari libur tidak bisa ditukar. Pilih hari kerja Anda.'
+        : 'Jadwal $label tidak bisa ditukar atau dipindah.';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -438,9 +454,7 @@ class _DetailCard extends StatelessWidget {
                 DateTime.now().year, DateTime.now().month, DateTime.now().day))) ...[
               const SizedBox(height: 12),
               Text(
-                item.jenis == 'libur'
-                    ? 'Hari libur tidak bisa ditukar. Pilih hari kerja Anda.'
-                    : 'Jadwal $label tidak bisa ditukar atau dipindah.',
+                _alasanTidakBisaDiajukan(),
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],

@@ -26,7 +26,7 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
   String _mode = 'tukar'; // 'tukar' | 'pindah'
   bool _submitting = false;
 
-  DateTime _tanggalAsal = DateTime.now();
+  DateTime _tanggalAsal = DateTime.now().add(const Duration(days: 1));
   JadwalItem? _jadwalAsal;
   bool _loadingAsal = false;
   bool _tanggalAsalTerkunci = false;
@@ -36,7 +36,7 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
   bool _loadingRekan = false;
 
   // Mode pindah
-  DateTime _tanggalBaru = DateTime.now();
+  DateTime _tanggalBaru = DateTime.now().add(const Duration(days: 1));
 
   bool _asalValidPredicate(DateTime day) {
     final item = _jadwalSayaByTanggal[_keyTanggal(day)];
@@ -71,7 +71,7 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
   // apa pun. Cari tanggal valid terdekat dari titik acuan (maju-mundur
   // bergantian) sebagai initialDate yang aman.
   DateTime? _tanggalValidTerdekat(DateTime acuan, bool Function(DateTime) predicate) {
-    final firstDate = DateTime.now();
+    final firstDate = _batasAwal;
     final lastDate = DateTime.now().add(const Duration(days: 90));
     for (int offset = 0; offset <= 120; offset++) {
       final maju = acuan.add(Duration(days: offset));
@@ -86,6 +86,16 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
   // gak relevan, bukan tampil polos semua bisa dipilih.
   Map<String, JadwalItem> _jadwalSayaByTanggal = {};
   bool _loadingPrefetch = true;
+
+  /// Tanggal paling awal yang boleh dipilih: BESOK, bukan hari ini.
+  ///
+  /// Tenggat H-1 (backend fase 105, dirapatkan 3 Des 2026): pengajuan
+  /// untuk tanggal hari ini ditolak API. Membiarkannya bisa dipilih
+  /// berarti user baru tahu setelah menekan Ajukan.
+  DateTime get _batasAwal {
+    final besok = DateTime.now().add(const Duration(days: 1));
+    return DateTime(besok.year, besok.month, besok.day);
+  }
 
   static const _bulanIndex = {
     'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
@@ -204,7 +214,7 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime.now(),   // sebelumnya: .subtract(const Duration(days: 30))
+      firstDate: _batasAwal,
       lastDate: DateTime.now().add(const Duration(days: 90)),
       selectableDayPredicate: _asalValidPredicate,
     );
@@ -265,7 +275,7 @@ class _TukarJadwalFormScreenState extends State<TukarJadwalFormScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime.now(),
+      firstDate: _batasAwal,
       lastDate: DateTime.now().add(const Duration(days: 90)),
       selectableDayPredicate: _tujuanPindahValidPredicate,
     );
