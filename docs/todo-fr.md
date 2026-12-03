@@ -6,22 +6,6 @@
 
 ## Belum dibuat
 
-- [ ] **Lampiran tidak bisa dipilih lewat Flutter Web** — `PlatformFile.path`
-      selalu null di browser (terbukti 3 Des 2026: konsol menunjukkan
-      `name=...jpeg path=null`), jadi `_pilihLampiran()` yang mensyaratkan
-      `file.path != null` tidak pernah mengisi `_lampiran`.
-
-      BUKAN bug yang kena karyawan: di Android path-nya terisi, dan web
-      cuma alat pengembangan. Akibatnya cuma satu — jenis cuti yang
-      `perlu_lampiran` (Sakit, Melahirkan) tidak bisa diuji end-to-end
-      lewat browser, harus lewat perangkat atau emulator.
-
-      Kalau web nanti jadi target sungguhan, seluruh jalur unggah perlu
-      dirombak: `File` dari `dart:io` tidak ada di web, dan isinya harus
-      dikirim sebagai bytes. Paket yang dipakai (`file_picker_platform_interface`
-      4.2.0) `PlatformFile`-nya bahkan tidak punya getter `bytes`.
-
-      Dicatat 3 Des 2026.
           
 ## Audit UX menyeluruh — dikerjakan per DIMENSI, bukan per layar
 
@@ -276,3 +260,15 @@ end-to-end per 26 Okt 2026)*
   layar lain: Beranda menyegarkan diri saat kembali dari AbsenMenuScreen
   (`7c3ee29`). `wantKeepAlive` menahan bulan yang sedang dilihat, tapi
   berarti tidak ada yang memuat ulang kalau tidak dipicu.
+
+- Lampiran tidak bisa dipilih lewat Flutter Web: `PlatformFile.path`
+  selalu null di browser, jadi `_pilihLampiran()` yang mensyaratkan
+  `path != null` tidak pernah mengisi berkasnya. TERBUKTI jalan di
+  Android (3 Des 2026: Cuti Melahirkan dengan lampiran JPG berhasil
+  diajukan dari perangkat), jadi ini murni keterbatasan web — jenis cuti
+  yang `perlu_lampiran` harus diuji lewat perangkat atau emulator, bukan
+  browser.
+
+  Kalau web nanti jadi target sungguhan, seluruh jalur unggah perlu
+  dirombak: `File` dari `dart:io` tidak ada di web, dan isinya harus
+  dikirim sebagai bytes.
