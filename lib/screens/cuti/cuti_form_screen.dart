@@ -200,7 +200,12 @@ class _CutiFormScreenState extends State<CutiFormScreen> {
   /// Angka mentah dari endpoint kuota; backend tetap yang memutuskan saat
   /// approve (kuota dikunci lockForUpdate di sana, fase 22).
   Widget? _ringkasanKuota() {
-    if (_jenisTerpilih == null ) return null;
+    if (_jenisTerpilih == null) return null;
+
+    // Jenis tanpa potong_kuota tidak punya batas sama sekali — menampilkan
+    // "sisa kuota cuma 0 hari" untuk Cuti Sakit membuat karyawan mengira
+    // jatah sakitnya habis (terlihat 3 Des 2026).
+    if (!_jenisTerpilih!.potongKuota) return null;
 
     final skema = Theme.of(context).colorScheme;
 
@@ -294,12 +299,18 @@ class _CutiFormScreenState extends State<CutiFormScreen> {
                             final periode = j.semester != null
                                 ? 'semester ${j.semester}, '
                                 : '';
-                            // "sisa 0 hari" untuk yang belum berhak akan
-                            // terbaca sebagai kuota habis. Dua keadaan
-                            // yang tindakannya berbeda.
-                            final label = j.belumBerhak
-                                ? '${j.nama} (${periode}belum berhak)'
-                                : '${j.nama} (${periode}sisa ${j.sisa} hari)';
+                            // Tiga keadaan, dan dua di antaranya pernah
+                            // tampil sebagai "sisa 0 hari":
+                            //   - tidak potong kuota (Sakit, Melahirkan,
+                            //     Menikah) — tidak ada batasnya sama sekali,
+                            //     tapi default_kuota-nya 0 jadi terbaca habis
+                            //   - belum berhak — menunggu masa kerja
+                            //   - berkuota — angkanya memang berarti
+                            final label = switch (j) {
+                              _ when !j.potongKuota => j.nama,
+                              _ when j.belumBerhak => '${j.nama} (${periode}belum berhak)',
+                              _ => '${j.nama} (${periode}sisa ${j.sisa} hari)',
+                            };
                             return DropdownMenuItem(
                                 value: j, child: Text(label));
                           }).toList(),
